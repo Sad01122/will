@@ -1,0 +1,64 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>WMS Security Test</title>
+</head>
+<body>
+    <h2>WMS Connector Test</h2>
+
+    <button onclick="sendTest()">Send test message</button>
+
+    <pre id="log"></pre>
+
+    <iframe
+        id="wms"
+        src="https://us4-wms1.zoho.com/v2/wmsconnector.html?tabid=921262574_WK_1795841404075_223&wmsid=921262574&nocache=1795841406935&frameorigin=null"
+        width="800"
+        height="500">
+    </iframe>
+
+    <iframe
+        id="wms"
+        src="https://us4-wms3.zoho.com/v2/wmsconnector.html?tabid=921262574_WK_1795841404075_223&wmsid=921262574&nocache=1795841406935&frameorigin=null"
+        width="800"
+        height="500">
+    </iframe>
+    <script>
+        const log = document.getElementById("log");
+        const frame = document.getElementById("wms");
+
+        function write(value) {
+            log.textContent +=
+                new Date().toISOString() + " " +
+                JSON.stringify(value) + "\n\n";
+        }
+
+        window.addEventListener("message", function(event) {
+            write({
+                direction: "RECEIVED",
+                origin: event.origin,
+                sourceIsWmsFrame: event.source === frame.contentWindow,
+                data: event.data
+            });
+        });
+
+        function sendTest() {
+            write({
+                direction: "SENT",
+                target: "WMS iframe",
+                message: ["getparentsessiondetails", ""]
+            });
+
+            frame.contentWindow.postMessage(
+                JSON.stringify(["getparentsessiondetails", ""]),
+                "*"
+            );
+        }
+
+        frame.addEventListener("load", function() {
+            write("WMS iframe loaded");
+        });
+    </script>
+</body>
+</html>
